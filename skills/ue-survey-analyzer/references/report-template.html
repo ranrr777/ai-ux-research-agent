@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__REPORT_TITLE__ - 问卷调研分析报告</title>
+<style>
+@media print {
+  body { background: #fff; }
+  .report { box-shadow: none; max-width: 100%; }
+  .no-print { display: none !important; }
+  .page-break { page-break-before: always; }
+  .chart-bar-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+:root {
+  --bg: #f0f2f7; --card: #fff; --border: #e2e5f1;
+  --primary: #2563eb; --primary-light: #eff4ff; --primary-dark: #1d4ed8;
+  --text: #1a1f36; --text2: #4a5578; --text3: #8896b3;
+  --green: #10b981; --orange: #f59e0b; --red: #ef4444; --purple: #7c3aed;
+  --accent1: #2563eb; --accent2: #7c3aed; --accent3: #10b981; --accent4: #f59e0b;
+  --accent5: #ef4444; --accent6: #06b6d4; --accent7: #ec4899; --accent8: #8b5cf6;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; font-size: 14px; }
+.report { max-width: 960px; margin: 0 auto; padding: 40px 0; }
+
+/* Cover */
+.cover { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 40%, #7c3aed 100%); border-radius: 20px; padding: 60px 56px; color: #fff; margin: 0 20px 32px; position: relative; overflow: hidden; }
+.cover::before { content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px; border-radius: 50%; background: rgba(255,255,255,.06); }
+.cover::after { content: ''; position: absolute; bottom: -30%; left: -10%; width: 300px; height: 300px; border-radius: 50%; background: rgba(255,255,255,.04); }
+.cover * { position: relative; z-index: 1; }
+.cover h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; letter-spacing: -.5px; }
+.cover .subtitle { font-size: 16px; opacity: .85; margin-bottom: 32px; }
+.cover-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.cover-meta-item { background: rgba(255,255,255,.12); border-radius: 12px; padding: 16px 20px; backdrop-filter: blur(10px); }
+.cover-meta-item .label { font-size: 12px; opacity: .7; margin-bottom: 4px; }
+.cover-meta-item .value { font-size: 20px; font-weight: 700; }
+
+/* Section */
+.section { background: var(--card); border-radius: 16px; margin: 0 20px 24px; padding: 32px 36px; box-shadow: 0 1px 3px rgba(0,0,0,.04); overflow: hidden; }
+.section-anchor { display: block; position: relative; top: -80px; visibility: hidden; }
+.section-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; margin-right: 12px; flex-shrink: 0; }
+.section h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid var(--primary-light); }
+.section h3 { font-size: 16px; font-weight: 700; color: var(--text); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+.section h3 .h3-icon { width: 6px; height: 20px; border-radius: 3px; background: var(--primary); flex-shrink: 0; }
+
+/* Paragraph */
+.section p { color: var(--text2); margin-bottom: 12px; text-align: justify; }
+.section p strong { color: var(--text); }
+
+/* Key finding callout */
+.callout { background: var(--primary-light); border-left: 4px solid var(--primary); border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 16px 0; }
+.callout p { color: var(--primary-dark); margin-bottom: 0; font-weight: 500; }
+.callout-warn { background: #fffbeb; border-left-color: var(--orange); }
+.callout-warn p { color: #92400e; }
+.callout-success { background: #ecfdf5; border-left-color: var(--green); }
+.callout-success p { color: #065f46; }
+
+/* Chart container */
+.chart-box { margin: 20px 0; padding: 20px; background: #fafbfe; border-radius: 12px; border: 1px solid var(--border); overflow-x: auto; }
+.chart-box .chart-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.chart-box .chart-title .ct-badge { font-size: 10px; padding: 2px 8px; border-radius: 4px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
+.chart-box .chart-source { font-size: 11px; color: var(--text3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* Horizontal bar */
+.chart-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+.chart-bar-label { width: 200px; min-width: 120px; text-align: right; font-size: 13px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart-bar-track { flex: 1; height: 26px; background: #e8ecf4; border-radius: 5px; overflow: hidden; position: relative; }
+.chart-bar-fill { height: 100%; border-radius: 5px; display: flex; align-items: center; padding-left: 8px; transition: width .6s ease; min-width: 2px; }
+.chart-bar-fill span { font-size: 11px; color: #fff; font-weight: 600; white-space: nowrap; }
+.chart-bar-val { width: 80px; font-size: 12px; color: var(--text3); text-align: right; }
+
+/* Pie / Donut (CSS-only) */
+.pie-row { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.pie-chart { width: 180px; height: 180px; border-radius: 50%; position: relative; flex-shrink: 0; }
+.pie-legend { flex: 1; min-width: 200px; }
+.pie-legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.pie-legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.pie-legend-label { flex: 1; color: var(--text2); }
+.pie-legend-val { font-weight: 600; color: var(--text); }
+
+/* Data table */
+.data-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px 0; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px; }
+.data-table th { background: var(--primary-light); color: var(--primary-dark); padding: 10px 14px; text-align: center; font-weight: 600; border: 1px solid var(--border); white-space: nowrap; }
+.data-table td { padding: 10px 14px; border: 1px solid var(--border); text-align: center; white-space: nowrap; }
+.data-table tr:hover { background: #f8f9ff; }
+.data-table .row-header { text-align: left; font-weight: 600; background: #fafbfe; white-space: normal; word-break: break-all; max-width: 180px; }
+.data-table .highlight { background: rgba(37,99,235,.08); font-weight: 600; }
+
+/* Stacked bar */
+.stacked-chart { margin: 16px 0; }
+.stacked-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.stacked-label { width: 140px; min-width: 100px; text-align: right; font-size: 12px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stacked-bar { flex: 1; height: 24px; display: flex; border-radius: 4px; overflow: hidden; }
+.stacked-seg { height: 100%; transition: width .3s; position: relative; cursor: default; }
+.stacked-seg:hover { opacity: .85; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* Persona card */
+.persona-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; margin: 20px 0; }
+.persona-card { border-radius: 14px; border: 1px solid var(--border); overflow: hidden; background: var(--card); }
+.persona-head { padding: 20px 24px; display: flex; align-items: center; gap: 14px; }
+.persona-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; color: #fff; font-weight: 700; }
+.persona-head-text h4 { font-size: 17px; font-weight: 700; }
+.persona-head-text p { font-size: 12px; color: var(--text3); }
+.persona-body { padding: 0 24px 24px; }
+.persona-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.persona-stat { text-align: center; background: #f8f9ff; border-radius: 8px; padding: 10px 6px; }
+.persona-stat .ps-val { font-size: 18px; font-weight: 700; color: var(--primary); }
+.persona-stat .ps-lbl { font-size: 11px; color: var(--text3); }
+.persona-traits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.persona-trait { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+.persona-quote { background: #f8f9ff; border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: var(--text2); font-style: italic; }
+
+/* Recommendation */
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 16px 0; }
+.rec-card { border-radius: 12px; padding: 18px 20px; border: 1px solid var(--border); }
+.rec-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.rec-card p { font-size: 13px; color: var(--text2); margin-bottom: 0; }
+.rec-priority { font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+.rec-high { background: #fee2e2; color: #991b1b; }
+.rec-mid { background: #fef3c7; color: #92400e; }
+.rec-low { background: #dcfce7; color: #166534; }
+
+/* TOC */
+.toc { background: var(--card); border-radius: 16px; margin: 0 20px 24px; padding: 28px 36px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.toc h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+.toc-list { list-style: none; }
+.toc-list li { margin-bottom: 8px; }
+.toc-list a { color: var(--primary); text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); transition: all .15s; }
+.toc-list a:hover { color: var(--primary-dark); padding-left: 8px; }
+.toc-list .toc-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+/* Appendix */
+.appendix-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.appendix-table th { background: #f0f2f8; padding: 8px 12px; text-align: left; font-weight: 600; border: 1px solid var(--border); }
+.appendix-table td { padding: 8px 12px; border: 1px solid var(--border); }
+
+/* Tooltip */
+.tip { position: relative; cursor: help; border-bottom: 1px dashed var(--text3); }
+.tip:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #1e2a3b; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 11px; white-space: nowrap; z-index: 99; }
+
+/* Executive Summary */
+.exec-summary { background: linear-gradient(135deg, #f0f7ff 0%, #eff4ff 100%); border: 2px solid var(--primary); border-radius: 16px; margin: 0 20px 24px; padding: 32px 36px; position: relative; overflow: hidden; }
+.exec-summary::before { content: ''; position: absolute; top: -40px; right: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(37,99,235,.06); }
+.exec-summary h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--primary-dark); padding-bottom: 12px; border-bottom: 2px solid rgba(37,99,235,.15); }
+.exec-summary h2 .es-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.exec-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.exec-kpi { background: #fff; border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 1px 4px rgba(37,99,235,.08); }
+.exec-kpi .ek-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+.exec-kpi .ek-lbl { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.exec-findings { display: flex; flex-direction: column; gap: 12px; }
+.exec-finding { background: #fff; border-radius: 12px; padding: 16px 20px; display: flex; gap: 14px; align-items: flex-start; box-shadow: 0 1px 4px rgba(37,99,235,.06); transition: transform .15s; }
+.exec-finding:hover { transform: translateX(4px); }
+.exec-finding .ef-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.exec-finding .ef-body { flex: 1; }
+.exec-finding .ef-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.exec-finding .ef-desc { font-size: 13px; color: var(--text2); line-height: 1.7; }
+.exec-finding .ef-desc strong { color: var(--text); }
+.exec-finding .ef-tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 700; margin-top: 6px; }
+
+/* Responsive */
+@media(max-width: 768px) {
+  .cover { padding: 36px 24px; }
+  .cover h1 { font-size: 24px; }
+  .section { padding: 24px 20px; margin: 0 12px 20px; }
+  .exec-summary { padding: 24px 20px; margin: 0 12px 20px; }
+  .chart-bar-label { width: 100px; font-size: 12px; }
+  .persona-grid { grid-template-columns: 1fr; }
+  .pie-row { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="report">
+
+  <!-- Cover -->
+  <div class="cover">
+    <h1 id="reportTitle">__REPORT_TITLE__</h1>
+    <div class="subtitle" id="reportSubtitle">问卷调研分析报告</div>
+    <div class="cover-meta" id="coverMeta"></div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc no-print">
+    <h3>目录</h3>
+    <ol class="toc-list" id="tocList"></ol>
+  </div>
+
+  <!-- Dynamic sections will be injected here -->
+  <div id="reportBody"></div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA INJECTION
+// ============================================================
+const RAW_DATA = __SURVEY_DATA__;
+const REPORT_CONFIG = __REPORT_CONFIG__;
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+const COLORS = ['#2563eb','#7c3aed','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#8b5cf6','#f97316','#6366f1','#84cc16','#e11d48'];
+const GRADIENT_COLORS = [
+  ['#2563eb','#3b82f6'],['#7c3aed','#8b5cf6'],['#10b981','#34d399'],
+  ['#f59e0b','#fbbf24'],['#ef4444','#f87171'],['#06b6d4','#22d3ee']
+];
+
+// ============================================================
+// PARSE QUESTIONS
+// ============================================================
+const QUESTIONS = RAW_DATA.headers.map(h => {
+  const vals = RAW_DATA.rows.map(r => r[h.idx]).filter(v => v != null);
+  const isMulti = vals.some(v => typeof v === 'string' && v.includes('┋'));
+  const isOpen = !isMulti && new Set(vals).size > 15;
+  let options = [];
+  if (isMulti) {
+    const s = new Set();
+    vals.forEach(v => String(v).split('┋').forEach(o => s.add(o.trim())));
+    options = [...s];
+  } else if (!isOpen) {
+    options = [...new Set(vals)];
+  }
+  return { idx: h.idx, label: h.label, type: isMulti ? 'multi' : isOpen ? 'open' : 'single', options, responseCount: vals.length };
+});
+
+const ALL_ROWS = RAW_DATA.rows;
+const TOTAL = ALL_ROWS.length;
+
+// ============================================================
+// UTILITY FUNCTIONS
+// ============================================================
+function getFrequency(qIdx, rows) {
+  const q = QUESTIONS.find(q => q.idx === qIdx);
+  if (!q) return [];
+  const counts = {};
+  rows = rows || ALL_ROWS;
+  rows.forEach(r => {
+    const v = r[qIdx];
+    if (v == null) return;
+    if (q.type === 'multi') {
+      String(v).split('┋').forEach(o => { const k = o.trim(); if (k) counts[k] = (counts[k]||0)+1; });
+    } else {
+      counts[v] = (counts[v]||0)+1;
+    }
+  });
+  const total = q.type === 'multi' ? rows.filter(r => r[qIdx] != null).length : Object.values(counts).reduce((a,b)=>a+b,0);
+  return Object.entries(counts).map(([label, count]) => ({
+    label, count, pct: total > 0 ? (count/total*100) : 0
+  })).sort((a,b) => b.count - a.count);
+}
+
+function getOpenTextKeywords(qIdx, topN) {
+  topN = topN || 10;
+  const words = {};
+  // Simple Chinese keyword extraction: split by punctuation and spaces, count 2-6 char segments
+  ALL_ROWS.forEach(r => {
+    const v = r[qIdx];
+    if (v == null) return;
+    const text = String(v);
+    // Split into segments
+    const segs = text.split(/[，。！？；：、\s,.\-!?;:\n]+/).filter(s => s.length >= 2 && s.length <= 20);
+    segs.forEach(s => { words[s] = (words[s]||0) + 1; });
+  });
+  return Object.entries(words).sort((a,b) => b[1] - a[1]).slice(0, topN).map(([w,c]) => ({ word: w, count: c }));
+}
+
+function crossTab(rowIdx, colIdx) {
+  const rowQ = QUESTIONS.find(q => q.idx === rowIdx);
+  const colQ = QUESTIONS.find(q => q.idx === colIdx);
+  if (!rowQ || !colQ) return null;
+  const rowOpts = rowQ.options;
+  const colOpts = colQ.options;
+  const matrix = {};
+  rowOpts.forEach(r => { matrix[r] = {}; colOpts.forEach(c => { matrix[r][c] = 0; }); });
+  ALL_ROWS.forEach(row => {
+    const rv = row[rowIdx], cv = row[colIdx];
+    if (rv == null || cv == null) return;
+    const rVals = rowQ.type === 'multi' ? String(rv).split('┋').map(s=>s.trim()) : [rv];
+    const cVals = colQ.type === 'multi' ? String(cv).split('┋').map(s=>s.trim()) : [cv];
+    rVals.forEach(r => { cVals.forEach(c => { if (matrix[r] && matrix[r][c] !== undefined) matrix[r][c]++; }); });
+  });
+  return { matrix, rowOpts, colOpts, rowLabel: rowQ.label, colLabel: colQ.label };
+}
+
+function chiSquare(observed, rowTotals, colTotals, grandTotal) {
+  let chi2 = 0, df = 0;
+  const rows = observed.length, cols = observed[0].length;
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const expected = rowTotals[i] * colTotals[j] / grandTotal;
+      if (expected > 0) chi2 += Math.pow(observed[i][j] - expected, 2) / expected;
+    }
+  }
+  df = (rows - 1) * (cols - 1);
+  return { chi2: chi2.toFixed(2), df };
+}
+
+// ============================================================
+// CHART RENDERERS
+// ============================================================
+function renderBarChart(data, colorIdx, sourceText) {
+  colorIdx = colorIdx || 0;
+  const maxPct = Math.max(...data.map(d => d.pct), 1);
+  let html = '<div class="chart-box">';
+  if (sourceText) html += `<div class="chart-title">${sourceText}</div>`;
+  data.forEach((d, i) => {
+    const w = (d.pct / maxPct * 100).toFixed(1);
+    const color = COLORS[(colorIdx + i) % COLORS.length];
+    html += `<div class="chart-bar-row">
+      <div class="chart-bar-label" title="${d.label}">${d.label}</div>
+      <div class="chart-bar-track">
+        <div class="chart-bar-fill" style="width:${w}%;background:${color}">
+          <span>${d.pct >= 8 ? d.pct.toFixed(1)+'%' : ''}</span>
+        </div>
+      </div>
+      <div class="chart-bar-val">${d.pct.toFixed(1)}% (${d.count})</div>
+    </div>`;
+  });
+  html += `<div class="chart-source">数据来源：问卷调研，N=${TOTAL}，${data.reduce((a,c)=>a+c.count,0)} 个有效回答</div>`;
+  html += '</div>';
+  return html;
+}
+
+function renderPieChart(data, colorIdx) {
+  colorIdx = colorIdx || 0;
+  let cumPct = 0;
+  const segments = data.map((d, i) => {
+    const start = cumPct;
+    cumPct += d.pct;
+    return { ...d, start, end: cumPct, color: COLORS[(colorIdx + i) % COLORS.length] };
+  });
+  // Build conic-gradient
+  let gradientStops = segments.map(s => `${s.color} ${s.start.toFixed(2)}% ${s.end.toFixed(2)}%`).join(', ');
+  let html = '<div class="pie-row"><div class="pie-chart" style="background: conic-gradient(' + gradientStops + ');"></div>';
+  html += '<div class="pie-legend">';
+  segments.forEach(s => {
+    html += `<div class="pie-legend-item">
+      <div class="pie-legend-dot" style="background:${s.color}"></div>
+      <div class="pie-legend-label">${s.label}</div>
+      <div class="pie-legend-val">${s.pct.toFixed(1)}%</div>
+    </div>`;
+  });
+  html += '</div></div>';
+  return html;
+}
+
+function renderStackedBar(crossResult, sourceText) {
+  const { matrix, rowOpts, colOpts, rowLabel, colLabel } = crossResult;
+  let html = '<div class="chart-box">';
+  if (sourceText) html += `<div class="chart-title">${sourceText}</div>`;
+  html += '<div class="stacked-chart">';
+  rowOpts.forEach(r => {
+    const rowTotal = colOpts.reduce((a,c) => a + (matrix[r][c]||0), 0);
+    if (rowTotal === 0) return;
+    html += `<div class="stacked-row"><div class="stacked-label" title="${r}">${r}</div><div class="stacked-bar">`;
+    colOpts.forEach((c, ci) => {
+      const pct = (matrix[r][c]||0) / rowTotal * 100;
+      if (pct > 0) html += `<div class="stacked-seg" style="width:${pct.toFixed(1)}%;background:${COLORS[ci % COLORS.length]}" title="${c}: ${pct.toFixed(1)}%"></div>`;
+    });
+    html += '</div></div>';
+  });
+  html += '</div><div class="legend">';
+  colOpts.forEach((c, ci) => {
+    html += `<div class="legend-item"><div class="legend-dot" style="background:${COLORS[ci % COLORS.length]}"></div>${c}</div>`;
+  });
+  html += '</div>';
+  html += `<div class="chart-source">数据来源：${rowLabel} × ${colLabel}，N=${TOTAL}</div>`;
+  html += '</div>';
+  return html;
+}
+
+function renderCrossTable(crossResult) {
+  const { matrix, rowOpts, colOpts } = crossResult;
+  const colTotals = colOpts.map(c => rowOpts.reduce((a,r) => a + (matrix[r][c]||0), 0));
+  const grandTotal = colTotals.reduce((a,b) => a+b, 0);
+
+  let html = '<div class="data-table-wrap"><table class="data-table"><thead><tr><th></th>';
+  colOpts.forEach(c => { html += `<th>${c}</th>`; });
+  html += '<th>合计</th></tr></thead><tbody>';
+
+  const observedMatrix = [];
+  rowOpts.forEach(r => {
+    const rowTotal = colOpts.reduce((a,c) => a + (matrix[r][c]||0), 0);
+    const rowObs = [];
+    html += `<tr><td class="row-header">${r}</td>`;
+    colOpts.forEach(c => {
+      const val = matrix[r][c] || 0;
+      rowObs.push(val);
+      const pct = rowTotal > 0 ? (val/rowTotal*100).toFixed(1) : '0.0';
+      const isHigh = rowTotal > 0 && val/rowTotal > colTotals[colOpts.indexOf(c)]/grandTotal * 1.2;
+      html += `<td class="${isHigh ? 'highlight' : ''}">${val}<br><span style="font-size:11px;color:var(--text3)">${pct}%</span></td>`;
+    });
+    observedMatrix.push(rowObs);
+    html += `<td style="font-weight:600">${rowTotal}</td></tr>`;
+  });
+
+  html += '<tr style="background:#f0f2f8;font-weight:600"><td class="row-header">合计</td>';
+  colTotals.forEach(t => { html += `<td>${t}</td>`; });
+  html += `<td>${grandTotal}</td></tr></tbody></table></div>`;
+
+  // Chi-square test
+  if (observedMatrix.length > 1 && colOpts.length > 1) {
+    const rowTotals = observedMatrix.map(r => r.reduce((a,b) => a+b, 0));
+    const result = chiSquare(observedMatrix, rowTotals, colTotals, grandTotal);
+    html += `<div style="font-size:12px;color:var(--text3);margin-top:8px">卡方检验：χ² = ${result.chi2}，自由度 = ${result.df}</div>`;
+  }
+
+  return html;
+}
+
+// ============================================================
+// REPORT BUILDER
+// ============================================================
+function buildReport() {
+  const config = REPORT_CONFIG;
+  const body = document.getElementById('reportBody');
+  const tocList = document.getElementById('tocList');
+
+  // Cover meta
+  const coverMeta = document.getElementById('coverMeta');
+  const metaItems = [
+    { label: '有效问卷', value: TOTAL + ' 份' },
+    { label: '题目数量', value: QUESTIONS.length + ' 题' },
+    { label: '调研时间', value: config.surveyPeriod || '—' },
+    { label: '报告日期', value: config.reportDate || new Date().toLocaleDateString('zh-CN') }
+  ];
+  if (config.extraMeta) config.extraMeta.forEach(m => metaItems.push(m));
+  coverMeta.innerHTML = metaItems.map(m => `<div class="cover-meta-item"><div class="label">${m.label}</div><div class="value">${m.value}</div></div>`).join('');
+
+  // Title
+  if (config.title) {
+    document.getElementById('reportTitle').textContent = config.title;
+    document.title = config.title + ' - 问卷调研分析报告';
+  }
+  if (config.subtitle) document.getElementById('reportSubtitle').textContent = config.subtitle;
+
+  // Executive Summary (rendered before numbered sections)
+  if (config.executiveSummary) {
+    const es = config.executiveSummary;
+    // TOC entry for executive summary
+    const esLi = document.createElement('li');
+    esLi.innerHTML = `<a href="#exec-summary" style="color:var(--primary-dark);font-weight:600"><span class="toc-num" style="background:var(--primary-dark)">★</span>${es.title || '核心结论'}</a>`;
+    tocList.appendChild(esLi);
+
+    let esHtml = '<div class="exec-summary" id="exec-summary-block"><span class="section-anchor" id="exec-summary"></span>';
+    esHtml += `<h2><span class="es-icon">★</span>${es.title || '核心结论'}</h2>`;
+
+    // KPI row
+    if (es.kpis && es.kpis.length) {
+      esHtml += '<div class="exec-kpi-row">';
+      es.kpis.forEach(k => {
+        esHtml += `<div class="exec-kpi"><div class="ek-val">${k.value}</div><div class="ek-lbl">${k.label}</div></div>`;
+      });
+      esHtml += '</div>';
+    }
+
+    // Findings
+    if (es.findings && es.findings.length) {
+      const findingColors = [
+        {bg:'#fee2e2',icon:'#ef4444',tagBg:'#fee2e2',tagColor:'#991b1b'},
+        {bg:'#fef3c7',icon:'#f59e0b',tagBg:'#fef3c7',tagColor:'#92400e'},
+        {bg:'#dcfce7',icon:'#10b981',tagBg:'#dcfce7',tagColor:'#065f46'},
+        {bg:'#eff4ff',icon:'#2563eb',tagBg:'#eff4ff',tagColor:'#1d4ed8'},
+        {bg:'#f3e8ff',icon:'#7c3aed',tagBg:'#f3e8ff',tagColor:'#5b21b6'},
+        {bg:'#ecfeff',icon:'#06b6d4',tagBg:'#ecfeff',tagColor:'#155e75'}
+      ];
+      esHtml += '<div class="exec-findings">';
+      es.findings.forEach((f, fi) => {
+        const c = findingColors[fi % findingColors.length];
+        esHtml += `<div class="exec-finding">
+          <div class="ef-icon" style="background:${c.bg};color:${c.icon}">${f.icon || '📌'}</div>
+          <div class="ef-body">
+            <div class="ef-title">${f.title}</div>
+            <div class="ef-desc">${f.desc}</div>
+            ${f.tag ? `<span class="ef-tag" style="background:${c.tagBg};color:${c.tagColor}">${f.tag}</span>` : ''}
+          </div>
+        </div>`;
+      });
+      esHtml += '</div>';
+    }
+
+    esHtml += '</div>';
+    body.innerHTML += esHtml;
+  }
+
+  // Build sections from config
+  let sectionNum = 0;
+  const sections = config.sections || [];
+
+  sections.forEach(sec => {
+    sectionNum++;
+    const sectionId = 'sec-' + sectionNum;
+
+    // TOC entry
+    const li = document.createElement('li');
+    li.innerHTML = `<a href="#${sectionId}"><span class="toc-num">${sectionNum}</span>${sec.title}</a>`;
+    tocList.appendChild(li);
+
+    // Section HTML
+    let html = `<div class="section"><span class="section-anchor" id="${sectionId}"></span>`;
+    html += `<h2><span class="section-num">${sectionNum}</span>${sec.title}</h2>`;
+
+    // Process section content blocks
+    if (sec.content) {
+      sec.content.forEach(block => {
+        switch (block.type) {
+          case 'text':
+            html += `<p>${block.value}</p>`;
+            break;
+
+          case 'heading':
+            html += `<h3><span class="h3-icon"></span>${block.value}</h3>`;
+            break;
+
+          case 'callout':
+            const cls = block.variant === 'warn' ? 'callout-warn' : block.variant === 'success' ? 'callout-success' : '';
+            html += `<div class="callout ${cls}"><p>${block.value}</p></div>`;
+            break;
+
+          case 'bar-chart': {
+            const freq = getFrequency(block.questionIdx);
+            const sliced = block.topN ? freq.slice(0, block.topN) : freq;
+            html += renderBarChart(sliced, block.colorIdx || 0, block.chartTitle || '');
+            break;
+          }
+
+          case 'pie-chart': {
+            const freq = getFrequency(block.questionIdx);
+            const sliced = block.topN ? freq.slice(0, block.topN) : freq;
+            html += '<div class="chart-box">';
+            if (block.chartTitle) html += `<div class="chart-title">${block.chartTitle}</div>`;
+            html += renderPieChart(sliced, block.colorIdx || 0);
+            html += `<div class="chart-source">数据来源：问卷调研，N=${TOTAL}</div></div>`;
+            break;
+          }
+
+          case 'cross-table': {
+            const result = crossTab(block.rowIdx, block.colIdx);
+            if (result) {
+              html += '<div class="chart-box">';
+              if (block.chartTitle) html += `<div class="chart-title">${block.chartTitle}</div>`;
+              html += renderCrossTable(result);
+              html += `<div class="chart-source">数据来源：问卷调研，N=${TOTAL}</div></div>`;
+            }
+            break;
+          }
+
+          case 'stacked-chart': {
+            const result = crossTab(block.rowIdx, block.colIdx);
+            if (result) {
+              html += renderStackedBar(result, block.chartTitle || '');
+            }
+            break;
+          }
+
+          case 'frequency-summary': {
+            // Auto-generate summary for a question
+            const freq = getFrequency(block.questionIdx);
+            if (freq.length > 0) {
+              const q = QUESTIONS.find(q => q.idx === block.questionIdx);
+              const top = freq[0];
+              const topStr = freq.slice(0, 3).map(f => `「${f.label}」(${f.pct.toFixed(1)}%)`).join('、');
+              html += `<p>${q ? q.label : ''}的回答中，排名前三的选项为：${topStr}。其中「${top.label}」占比最高，达 <strong>${top.pct.toFixed(1)}%</strong>（${top.count} 人）。</p>`;
+            }
+            break;
+          }
+
+          case 'open-text-keywords': {
+            const keywords = getOpenTextKeywords(block.questionIdx, block.topN || 15);
+            if (keywords.length > 0) {
+              html += '<div class="chart-box">';
+              if (block.chartTitle) html += `<div class="chart-title">${block.chartTitle}</div>`;
+              html += '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0">';
+              const maxCount = keywords[0].count;
+              keywords.forEach((kw, i) => {
+                const size = 12 + Math.round((kw.count / maxCount) * 14);
+                html += `<span style="padding:5px 14px;border-radius:20px;background:${COLORS[i % COLORS.length]}15;color:${COLORS[i % COLORS.length]};font-size:${size}px;font-weight:500">${kw.word} (${kw.count})</span>`;
+              });
+              html += '</div>';
+              html += `<div class="chart-source">数据来源：开放题文本分析，N=${TOTAL}</div></div>`;
+            }
+            break;
+          }
+
+          case 'persona': {
+            html += '<div class="persona-grid">';
+            (block.personas || []).forEach((p, pi) => {
+              const gradient = GRADIENT_COLORS[pi % GRADIENT_COLORS.length];
+              html += `<div class="persona-card">
+                <div class="persona-head" style="background:linear-gradient(135deg,${gradient[0]},${gradient[1]})">
+                  <div class="persona-avatar" style="background:rgba(255,255,255,.2)">${p.emoji || '👤'}</div>
+                  <div class="persona-head-text" style="color:#fff">
+                    <h4>${p.name}</h4>
+                    <p style="color:rgba(255,255,255,.8)">${p.tagline || ''}</p>
+                  </div>
+                </div>
+                <div class="persona-body">`;
+              if (p.stats) {
+                html += '<div class="persona-stats">';
+                p.stats.forEach(s => {
+                  html += `<div class="persona-stat"><div class="ps-val">${s.value}</div><div class="ps-lbl">${s.label}</div></div>`;
+                });
+                html += '</div>';
+              }
+              if (p.traits) {
+                html += '<div class="persona-traits">';
+                p.traits.forEach((t, ti) => {
+                  html += `<span class="persona-trait" style="background:${COLORS[ti % COLORS.length]}15;color:${COLORS[ti % COLORS.length]}">${t}</span>`;
+                });
+                html += '</div>';
+              }
+              if (p.quote) html += `<div class="persona-quote">"${p.quote}"</div>`;
+              html += '</div></div>';
+            });
+            html += '</div>';
+            break;
+          }
+
+          case 'recommendations': {
+            html += '<div class="rec-grid">';
+            (block.items || []).forEach(rec => {
+              const priorityCls = rec.priority === '高' ? 'rec-high' : rec.priority === '中' ? 'rec-mid' : 'rec-low';
+              html += `<div class="rec-card">
+                <h4><span class="rec-priority ${priorityCls}">${rec.priority || '中'}</span>${rec.title}</h4>
+                <p>${rec.desc}</p>
+              </div>`;
+            });
+            html += '</div>';
+            break;
+          }
+
+          case 'custom-html':
+            html += block.value;
+            break;
+        }
+      });
+    }
+
+    html += '</div>';
+    body.innerHTML += html;
+  });
+}
+
+// Init
+buildReport();
+</script>
+</body>
+</html>

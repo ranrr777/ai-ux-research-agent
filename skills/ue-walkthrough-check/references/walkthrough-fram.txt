@@ -1,0 +1,358 @@
+## HTML 输出规范
+
+### 文件结构
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{产品名}易用性专家走查问题清单</title>
+  <!-- 内联 CSS，不依赖外部文件 -->
+  <!-- 内联打印样式 @media print -->
+</head>
+<body>
+
+  <!-- 1. 文档头 -->
+  <div class="doc-header">
+    <h1>{产品名}易用性专家走查问题清单</h1>
+    <div class="doc-meta">
+      <!-- 产品名称、评估日期、评估范围、评估者、目标用户、数据来源 -->
+    </div>
+  </div>
+
+  <!-- 2. 走查概览统计 -->
+  <div class="overview-section">
+    <div class="stat-cards">
+      <!-- 总问题数 / P0紧急 / P1高 / P2中 / P3低 / 覆盖阶段数 / 覆盖场景数 -->
+    </div>
+    <!-- 严重度分布条形图（纯 CSS 实现） -->
+    <div class="severity-chart">...</div>
+    <!-- 各原则违反次数柱状图（纯 CSS 实现） -->
+    <div class="principle-chart">...</div>
+  </div>
+
+  <!-- 3. 问题清单（核心主表，所有阶段汇总为一个表格） -->
+  <div class="checklist-section">
+    <h2>问题清单</h2>
+    <div class="table-wrapper">
+    <table class="checklist-table">
+      <thead>
+        <tr>
+          <th class="col-stage">阶段</th>
+          <th class="col-id">编号</th>
+          <th class="col-scene">场景</th>
+          <th class="col-principle">违反原则</th>
+          <th class="col-desc">问题描述</th>
+          <th class="col-severity">严重度</th>
+          <th class="col-freq">频率</th>
+          <th class="col-impact">影响面</th>
+          <th class="col-priority">优先级</th>
+          <th class="col-suggestion">改进建议</th>
+          <th class="col-source">数据来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 阶段列用 rowspan 合并同阶段行，背景色与旅程地图阶段色一致 -->
+        <tr class="priority-p0">
+          <td class="col-stage" rowspan="N" style="background:#{阶段色}">阶段名</td>
+          <td>W-01-01</td>
+          <td>场景名</td>
+          <td><span class="principle-tag">H1 系统状态可见性</span></td>
+          <td><strong>问题概括短句。</strong>问题描述详细文字...</td>
+          <td><span class="severity s4">4-灾难</span></td>
+          <td>高</td>
+          <td>所有用户</td>
+          <td><span class="priority p0">P0</span></td>
+          <td>改进建议文字...</td>
+          <td><span class="source-tag">专家走查</span></td>
+        </tr>
+        <!-- ...更多行，同阶段后续行不含阶段列 td -->
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 4. Top 改进建议（Quick Wins 优先） -->
+  <div class="top-suggestions">
+    <h2>Top 改进建议</h2>
+    <div class="quadrant-matrix">
+      <!-- 影响×成本四象限：Quick Wins / 重要项目 / 顺手优化 / 暂缓 -->
+    </div>
+    <div class="suggestion-list">
+      <!-- 按优先级排序的改进建议卡片 -->
+    </div>
+  </div>
+
+  <!-- 5. 亮点清单（做得好的方面） -->
+  <div class="highlights-section">
+    <h2>体验亮点</h2>
+    <!-- 至少 3 条正面发现 -->
+  </div>
+
+  <!-- 6. 附录：走查原则说明 -->
+  <div class="appendix">
+    <h2>附录：Nielsen 十大可用性原则</h2>
+    <table class="principle-ref-table">
+      <!-- H1-H10 原则名称 + 简要说明 -->
+    </table>
+  </div>
+
+  <!-- 7. 页脚 -->
+  <div class="doc-footer">
+    <p>本文档由 AI 辅助专家走查生成，建议关键发现通过用户测试验证</p>
+    <p>生成日期：{YYYY-MM-DD}</p>
+  </div>
+
+</body>
+</html>
+```
+
+### 样式规范
+
+| 元素 | 样式规则 |
+|------|---------|
+| **文档头** | 渐变背景 `linear-gradient(135deg, #2d3436, #636e72)`，白色文字，产品名 + "易用性专家走查问题清单" |
+| **统计卡片** | Flex 横排，每张卡片白底圆角阴影，数字大号加粗，P0 红底白字 / P1 橙底白字 / P2 黄底深字 / P3 绿底深字 |
+| **严重度分布图** | 纯 CSS 横向条形图，4 级颜色：`#d63031`(4) / `#e17055`(3) / `#fdcb6e`(2) / `#b2bec3`(1)，条内标注数量 |
+| **原则违反图** | 纯 CSS 纵向柱状图，H1-H10 横轴，每个柱显示违反次数，高度按比例，柱顶标数字 |
+| **清单主表** | 所有阶段汇总为一个表格，首列为「阶段」列（rowspan 合并同阶段行，背景色与旅程地图阶段色一致，白色粗体文字，水平垂直居中）。白底表格，表头 `#636e72` 白字，行按优先级染色：P0 行 `#fff5f5` / P1 行 `#fff9f0` / 其余白底 |
+| **单元格对齐** | 所有单元格默认 `vertical-align:middle`（上下居中）+ `text-align:center`（左右居中）；问题描述列和改进建议列为长文本，使用 `text-align:left`（左对齐） |
+| **编号列** | 格式 `W-{阶段序号两位}-{问题序号两位}`，如 W-01-03 表示第 1 阶段第 3 个问题 |
+| **原则标签** | 灰底圆角标签，显示 `H{编号} {原则简称}`，如 `H1 可见性` |
+| **严重度徽章** | 圆角色块：s4 `#d63031` 白字 / s3 `#e17055` 白字 / s2 `#fdcb6e` 深色字 / s1 `#b2bec3` 深色字 |
+| **优先级徽章** | 圆角色块：P0 `#d63031` / P1 `#e17055` / P2 `#fdcb6e` / P3 `#00b894` |
+| **数据来源标签** | 小号圆角标签，区分来源：旅程地图堵点(红) / 旅程地图痛点(橙) / Excel问题记录(蓝) / 专家走查(灰) / 专家推演(虚线灰) |
+| **Quick Wins 四象限** | 2×2 网格，纯 CSS 实现，左上红(立即行动) / 右上橙(规划推进) / 左下绿(顺手优化) / 右下灰(暂缓) |
+| **亮点卡片** | 浅绿底 + 绿色左边框，与旅程地图 `.opp` 风格一致 |
+| **改进建议卡片** | 白底圆角阴影，顶部优先级彩色条 |
+| **打印样式** | `@media print`：A4 纵向，隐藏背景渐变，表格不分页打断行，每阶段可分页 |
+
+### 颜色约定
+
+```
+文档头渐变: linear-gradient(135deg, #2d3436, #636e72)
+阶段色板（与旅程地图一致）:
+  #00b894  #0984e3  #6c5ce7  #e17055  #d63031  #fdcb6e  #00cec9
+
+严重度:
+  4-灾难 → #d63031（红）
+  3-主要 → #e17055（橙）
+  2-次要 → #fdcb6e（黄）
+  1-外观 → #b2bec3（灰）
+
+优先级:
+  P0-紧急 → #d63031
+  P1-高   → #e17055
+  P2-中   → #fdcb6e
+  P3-低   → #00b894
+
+表头: #636e72 白色文字
+表格边框: #dee2e6
+正文: #2d3436
+```
+
+### 列宽控制
+
+```
+阶段列:     min-width: 80px; max-width: 90px（rowspan 合并，背景色+白色粗体，水平垂直居中）
+编号列:     min-width: 80px; max-width: 90px
+场景列:     min-width: 90px; max-width: 120px
+违反原则列: min-width: 100px; max-width: 130px
+问题描述列: min-width: 280px（主内容列，左对齐）
+严重度列:   min-width: 70px; max-width: 80px
+频率列:     min-width: 50px; max-width: 60px
+影响面列:   min-width: 70px; max-width: 80px
+优先级列:   min-width: 60px; max-width: 70px
+改进建议列: min-width: 260px（次主内容列，左对齐）
+数据来源列: min-width: 80px; max-width: 100px
+```
+
+### 编号规则
+
+```
+W-{阶段序号}-{问题序号}
+阶段序号: 两位数字，01 起始，按旅程地图阶段顺序
+问题序号: 两位数字，01 起始，每个阶段内独立编号
+示例: W-01-01, W-01-02, W-02-01, W-03-01
+```
+
+
+## HTML 输出规范
+
+### 文件结构
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{产品名}易用性专家走查问题清单</title>
+  <!-- 内联 CSS，不依赖外部文件 -->
+  <!-- 内联打印样式 @media print -->
+</head>
+<body>
+
+  <!-- 1. 文档头 -->
+  <div class="doc-header">
+    <h1>{产品名}易用性专家走查问题清单</h1>
+    <div class="doc-meta">
+      <!-- 产品名称、评估日期、评估范围、评估者、目标用户、数据来源 -->
+    </div>
+  </div>
+
+  <!-- 2. 走查概览统计 -->
+  <div class="overview-section">
+    <div class="stat-cards">
+      <!-- 总问题数 / P0紧急 / P1高 / P2中 / P3低 / 覆盖阶段数 / 覆盖场景数 -->
+    </div>
+    <!-- 严重度分布条形图（纯 CSS 实现） -->
+    <div class="severity-chart">...</div>
+    <!-- 各原则违反次数柱状图（纯 CSS 实现） -->
+    <div class="principle-chart">...</div>
+  </div>
+
+  <!-- 3. 问题清单（核心主表，所有阶段汇总为一个表格） -->
+  <div class="checklist-section">
+    <h2>问题清单</h2>
+    <div class="table-wrapper">
+    <table class="checklist-table">
+      <thead>
+        <tr>
+          <th class="col-stage">阶段</th>
+          <th class="col-id">编号</th>
+          <th class="col-scene">场景</th>
+          <th class="col-principle">违反原则</th>
+          <th class="col-desc">问题描述</th>
+          <th class="col-severity">严重度</th>
+          <th class="col-freq">频率</th>
+          <th class="col-impact">影响面</th>
+          <th class="col-priority">优先级</th>
+          <th class="col-suggestion">改进建议</th>
+          <th class="col-source">数据来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 阶段列用 rowspan 合并同阶段行，背景色与旅程地图阶段色一致 -->
+        <tr class="priority-p0">
+          <td class="col-stage" rowspan="N" style="background:#{阶段色}">阶段名</td>
+          <td>W-01-01</td>
+          <td>场景名</td>
+          <td><span class="principle-tag">H1 系统状态可见性</span></td>
+          <td><strong>问题概括短句。</strong>问题描述详细文字...</td>
+          <td><span class="severity s4">4-灾难</span></td>
+          <td>高</td>
+          <td>所有用户</td>
+          <td><span class="priority p0">P0</span></td>
+          <td>改进建议文字...</td>
+          <td><span class="source-tag">专家走查</span></td>
+        </tr>
+        <!-- ...更多行，同阶段后续行不含阶段列 td -->
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 4. Top 改进建议（Quick Wins 优先） -->
+  <div class="top-suggestions">
+    <h2>Top 改进建议</h2>
+    <div class="quadrant-matrix">
+      <!-- 影响×成本四象限：Quick Wins / 重要项目 / 顺手优化 / 暂缓 -->
+    </div>
+    <div class="suggestion-list">
+      <!-- 按优先级排序的改进建议卡片 -->
+    </div>
+  </div>
+
+  <!-- 5. 亮点清单（做得好的方面） -->
+  <div class="highlights-section">
+    <h2>体验亮点</h2>
+    <!-- 至少 3 条正面发现 -->
+  </div>
+
+  <!-- 6. 附录：走查原则说明 -->
+  <div class="appendix">
+    <h2>附录：Nielsen 十大可用性原则</h2>
+    <table class="principle-ref-table">
+      <!-- H1-H10 原则名称 + 简要说明 -->
+    </table>
+  </div>
+
+  <!-- 7. 页脚 -->
+  <div class="doc-footer">
+    <p>本文档由 AI 辅助专家走查生成，建议关键发现通过用户测试验证</p>
+    <p>生成日期：{YYYY-MM-DD}</p>
+  </div>
+
+</body>
+</html>
+```
+
+### 样式规范
+
+| 元素 | 样式规则 |
+|------|---------|
+| **文档头** | 渐变背景 `linear-gradient(135deg, #2d3436, #636e72)`，白色文字，产品名 + "易用性专家走查问题清单" |
+| **统计卡片** | Flex 横排，每张卡片白底圆角阴影，数字大号加粗，P0 红底白字 / P1 橙底白字 / P2 黄底深字 / P3 绿底深字 |
+| **严重度分布图** | 纯 CSS 横向条形图，4 级颜色：`#d63031`(4) / `#e17055`(3) / `#fdcb6e`(2) / `#b2bec3`(1)，条内标注数量 |
+| **原则违反图** | 纯 CSS 纵向柱状图，H1-H10 横轴，每个柱显示违反次数，高度按比例，柱顶标数字 |
+| **清单主表** | 所有阶段汇总为一个表格，首列为「阶段」列（rowspan 合并同阶段行，背景色与旅程地图阶段色一致，白色粗体文字，水平垂直居中）。白底表格，表头 `#636e72` 白字，行按优先级染色：P0 行 `#fff5f5` / P1 行 `#fff9f0` / 其余白底 |
+| **单元格对齐** | 所有单元格默认 `vertical-align:middle`（上下居中）+ `text-align:center`（左右居中）；问题描述列和改进建议列为长文本，使用 `text-align:left`（左对齐） |
+| **编号列** | 格式 `W-{阶段序号两位}-{问题序号两位}`，如 W-01-03 表示第 1 阶段第 3 个问题 |
+| **原则标签** | 灰底圆角标签，显示 `H{编号} {原则简称}`，如 `H1 可见性` |
+| **严重度徽章** | 圆角色块：s4 `#d63031` 白字 / s3 `#e17055` 白字 / s2 `#fdcb6e` 深色字 / s1 `#b2bec3` 深色字 |
+| **优先级徽章** | 圆角色块：P0 `#d63031` / P1 `#e17055` / P2 `#fdcb6e` / P3 `#00b894` |
+| **数据来源标签** | 小号圆角标签，区分来源：旅程地图堵点(红) / 旅程地图痛点(橙) / Excel问题记录(蓝) / 专家走查(灰) / 专家推演(虚线灰) |
+| **Quick Wins 四象限** | 2×2 网格，纯 CSS 实现，左上红(立即行动) / 右上橙(规划推进) / 左下绿(顺手优化) / 右下灰(暂缓) |
+| **亮点卡片** | 浅绿底 + 绿色左边框，与旅程地图 `.opp` 风格一致 |
+| **改进建议卡片** | 白底圆角阴影，顶部优先级彩色条 |
+| **打印样式** | `@media print`：A4 纵向，隐藏背景渐变，表格不分页打断行，每阶段可分页 |
+
+### 颜色约定
+
+```
+文档头渐变: linear-gradient(135deg, #2d3436, #636e72)
+阶段色板（与旅程地图一致）:
+  #00b894  #0984e3  #6c5ce7  #e17055  #d63031  #fdcb6e  #00cec9
+
+严重度:
+  4-灾难 → #d63031（红）
+  3-主要 → #e17055（橙）
+  2-次要 → #fdcb6e（黄）
+  1-外观 → #b2bec3（灰）
+
+优先级:
+  P0-紧急 → #d63031
+  P1-高   → #e17055
+  P2-中   → #fdcb6e
+  P3-低   → #00b894
+
+表头: #636e72 白色文字
+表格边框: #dee2e6
+正文: #2d3436
+```
+
+### 列宽控制
+
+```
+阶段列:     min-width: 80px; max-width: 90px（rowspan 合并，背景色+白色粗体，水平垂直居中）
+编号列:     min-width: 80px; max-width: 90px
+场景列:     min-width: 90px; max-width: 120px
+违反原则列: min-width: 100px; max-width: 130px
+问题描述列: min-width: 280px（主内容列，左对齐）
+严重度列:   min-width: 70px; max-width: 80px
+频率列:     min-width: 50px; max-width: 60px
+影响面列:   min-width: 70px; max-width: 80px
+优先级列:   min-width: 60px; max-width: 70px
+改进建议列: min-width: 260px（次主内容列，左对齐）
+数据来源列: min-width: 80px; max-width: 100px
+```
+
+### 编号规则
+
+```
+W-{阶段序号}-{问题序号}
+阶段序号: 两位数字，01 起始，按旅程地图阶段顺序
+问题序号: 两位数字，01 起始，每个阶段内独立编号
+示例: W-01-01, W-01-02, W-02-01, W-03-01
+```
